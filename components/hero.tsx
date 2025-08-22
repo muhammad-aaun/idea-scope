@@ -23,7 +23,7 @@ const Hero = () => {
 
         {/* Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 mt-6">
-          <Link href={"/Demo"}>
+          <Link href={"/App"}>
             <Button
               variant="outline"
               className="w-48 h-14 rounded-xl font-bold text-lg"
