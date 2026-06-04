@@ -9,13 +9,22 @@ function useProgress(target: number, duration: number, fps: number) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
+    const safeTarget = Number.isFinite(target) ? Math.max(0, target) : 0;
+    const safeDuration =
+      Number.isFinite(duration) && duration > 0 ? duration : 0;
+
+    if (safeDuration === 0) {
+      setValue(safeTarget);
+      return;
+    }
+
     let current = 0;
-    const step = target / ((duration / 1000) * fps);
+    const step = safeTarget / ((safeDuration / 1000) * fps);
 
     const interval = setInterval(() => {
       current += step;
-      if (current >= target) {
-        current = target;
+      if (current >= safeTarget) {
+        current = safeTarget;
         clearInterval(interval);
       }
       setValue(Math.floor(current));
@@ -28,8 +37,9 @@ function useProgress(target: number, duration: number, fps: number) {
 }
 
 const Progress = ({ val }: { val: number }) => {
-  // duration depends on value (e.g., 100ms per unit)
-  const value = useProgress(val, val * 100, 120);
+  const normalizedTarget = Number.isFinite(val) && val > 0 ? val : 0;
+  const duration = normalizedTarget > 0 ? normalizedTarget * 100 : 0;
+  const value = useProgress(normalizedTarget, duration, 120);
 
   return (
     <AnimatedCircularProgressBar

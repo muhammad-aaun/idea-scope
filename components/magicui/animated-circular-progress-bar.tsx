@@ -19,7 +19,15 @@ export function AnimatedCircularProgressBar({
 }: AnimatedCircularProgressBarProps) {
   const circumference = 2 * Math.PI * 45;
   const percentPx = circumference / 100;
-  const currentPercent = Math.round(((value - min) / (max - min)) * 100);
+  const normalizedValue = Number.isFinite(value) ? value : 0;
+  const normalizedMin = Number.isFinite(min) ? min : 0;
+  const normalizedMax = Number.isFinite(max) ? max : 100;
+  const denominator = normalizedMax - normalizedMin;
+  const rawPercent =
+    denominator !== 0
+      ? ((normalizedValue - normalizedMin) / denominator) * 100
+      : 0;
+  const currentPercent = Math.max(0, Math.min(100, Math.round(rawPercent)));
 
   return (
     <div
@@ -98,10 +106,10 @@ export function AnimatedCircularProgressBar({
         />
       </svg>
       <span
-        data-current-value={currentPercent}
+        data-current-value={String(currentPercent)}
         className="duration-[var(--transition-length)] delay-[var(--delay)] absolute inset-0 m-auto size-fit ease-linear animate-in fade-in"
       >
-        {currentPercent}
+        {String(currentPercent)}
       </span>
     </div>
   );
