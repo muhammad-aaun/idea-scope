@@ -48,9 +48,16 @@ Target Audience: ${body.audience}
     }
 
     return new Response(JSON.stringify(jsonResponse), { status: 200 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Error in /api/demo:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
+
+    let message = "Unknown error";
+
+    if (err instanceof Error) {
+      message = err.message;
+    }
+
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
     });
   }

@@ -17,6 +17,13 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import { useState, useEffect } from "react";
 import SuggestionBox from "@/components/suggestion";
 
+type IdeaResponse = {
+  willing_to_use: number;
+  willing_to_pay: number;
+  success_rate: number;
+  suggestion: string;
+};
+
 const Page = () => {
   const { isSignedIn } = useUser();
 
@@ -28,7 +35,7 @@ const Page = () => {
 
   // Response + UI states
   const [loading, setLoading] = useState(false);
-  const [response, setResponse] = useState<any>(null);
+  const [response, setResponse] = useState<IdeaResponse | null>(null);
 
   // Demo usage state
   const [demoUsed, setDemoUsed] = useState(false);
@@ -63,7 +70,7 @@ const Page = () => {
         body: JSON.stringify(data),
       });
 
-      const result = await res.json();
+      const result: IdeaResponse = await res.json();
       setResponse(result);
     } catch (err) {
       console.error(err);
@@ -164,70 +171,73 @@ const Page = () => {
     </div>
   );
 
-  const renderResponse = () => (
-    <div>
-      <div className="flex flex-col gap-16 items-center justify-center min-h-screen">
-        <h1 className="scroll-m-20 text-center text-7xl font-extrabold tracking-tight text-balance max-sm:5xl">
-          Insights
-        </h1>
+  const renderResponse = () => {
+    if (!response) return null;
+    return (
+      <div>
+        <div className="flex flex-col gap-16 items-center justify-center min-h-screen">
+          <h1 className="scroll-m-20 text-center text-7xl font-extrabold tracking-tight text-balance max-sm:5xl">
+            Insights
+          </h1>
 
-        <div className="flex gap-8 max-[1164px]:flex-col">
-          <div className="flex flex-col items-center justify-center gap-8">
-            <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
-              People Willing to use
-            </h2>
-            <Progress val={response.willing_to_use} />
-          </div>
-          <Separator />
+          <div className="flex gap-8 max-[1164px]:flex-col">
+            <div className="flex flex-col items-center justify-center gap-8">
+              <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
+                People Willing to use
+              </h2>
+              <Progress val={response.willing_to_use} />
+            </div>
+            <Separator />
 
-          <div className="flex flex-col items-center justify-center gap-8">
-            <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
-              Users Willing to pay
-            </h2>
-            <Progress val={response.willing_to_pay} />
-          </div>
-          <Separator />
+            <div className="flex flex-col items-center justify-center gap-8">
+              <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
+                Users Willing to pay
+              </h2>
+              <Progress val={response.willing_to_pay} />
+            </div>
+            <Separator />
 
-          <div className="flex flex-col items-center justify-center gap-8">
-            <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
-              Overall Success rate
-            </h2>
-            <Progress val={response.success_rate} />
+            <div className="flex flex-col items-center justify-center gap-8">
+              <h2 className="scroll-m-20 text-3xl font-semibold tracking-tight">
+                Overall Success rate
+              </h2>
+              <Progress val={response.success_rate} />
+            </div>
+            <Separator />
           </div>
-          <Separator />
+
+          <SuggestionBox text={response.suggestion} />
+
+          <div className="flex gap-8">
+            {!isSignedIn && demoUsed ? (
+              <SignInButton>
+                <Button className="w-52 h-14 rounded-xl font-bold text-lg mb-5">
+                  Sign Up for more
+                </Button>
+              </SignInButton>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  className="w-48 h-14 rounded-xl font-bold text-lg"
+                  onClick={handleEditInput}
+                >
+                  Edit Input
+                </Button>
+                <Button
+                  className="w-48 h-14 rounded-xl font-bold text-lg"
+                  onClick={handleTryMore}
+                >
+                  Try More
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-
-        <SuggestionBox text={response.suggestion} />
-
-        <div className="flex gap-8">
-          {!isSignedIn && demoUsed ? (
-            <SignInButton>
-              <Button className="w-52 h-14 rounded-xl font-bold text-lg mb-5">
-                Sign Up for more
-              </Button>
-            </SignInButton>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                className="w-48 h-14 rounded-xl font-bold text-lg"
-                onClick={handleEditInput}
-              >
-                Edit Input
-              </Button>
-              <Button
-                className="w-48 h-14 rounded-xl font-bold text-lg"
-                onClick={handleTryMore}
-              >
-                Try More
-              </Button>
-            </>
-          )}
-        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen flex justify-center items-start py-16">
